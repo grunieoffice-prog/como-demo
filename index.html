@@ -421,9 +421,10 @@
   .pick{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer;font-family:inherit;line-height:1.35}
   .pick:hover{background:var(--hover);border-color:var(--accent)}
   .simnote{font-size:12px;color:var(--sub)}
+  .whosel{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;padding:0 2px;cursor:pointer;max-width:9em}
 </style>
 </head>
-<body class="picking">
+<body>
 <aside class="side" id="side">
   <div class="ws"><img class="logo" src="data:image/jpeg;base64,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" alt="COMO"><div class="wsname">職員連絡<small id="myname"></small></div></div>
   <div id="sgroups">
@@ -447,7 +448,7 @@
     <button class="iconbtn primary" id="newbtn">＋ 新規</button>
   </div>
 </header>
-<div class="demobar" id="demobar"><span><b>デモ版</b>：登場する人物・メッセージはすべて架空です。既読・リアクション・返信などの操作は、このブラウザの中にだけ保存されます。</span><button class="btn" id="resetbtn">初期状態に戻す</button></div>
+<div class="demobar" id="demobar"><span><b>デモ版</b>：登場する人物・メッセージはすべて架空です。右上の名前から、だれとして見るかを切り替えられます。既読・リアクション・返信などの操作は、このブラウザの中にだけ保存されます。</span><button class="btn" id="resetbtn">初期状態に戻す</button></div>
 <main id="list"></main>
 <p class="credit">絵文字の画像：Twemoji（CC-BY 4.0）</p>
 </div>
@@ -539,13 +540,14 @@ const NFC=[
 ];
 
 // ===== 保存（このブラウザだけ） =====
-const KEY='como-demo-v1';
+const KEY='como-demo-v1', DEFAULT_ME='佐藤あおい';
 let S;
 function fresh(){ const at=Date.now(), conv=x=>{ x.ts=at-x.ago*60000; delete x.ago; (x.replies||[]).forEach(conv); return x; };
-  return {me:(S&&S.me)||'',stars:[],msgs:seed().map(conv),nfcAt:at,seq:1}; }
+  return {me:(S&&S.me)||DEFAULT_ME,stars:[],msgs:seed().map(conv),nfcAt:at,seq:1}; }
 function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null'); if(v&&v.msgs) return v; }catch(e){} return null; }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 S=load()||fresh();
+if(!NAMES.includes(S.me)) S.me=DEFAULT_ME;
 
 // ===== 小道具 =====
 const $=id=>document.getElementById(id);
@@ -654,11 +656,9 @@ function filt(m){ const q=$('q').value.trim(), s=$('f-sender').value;
   return true; }
 function fcount(){ const n=[$('q').value.trim(),$('f-sender').value,$('f-unread').checked,$('f-star').checked].filter(Boolean).length; $('fcount').hidden=!n; $('fcount').textContent=n; $('fbtn').classList.toggle('on',!!n); }
 function render(){
-  if(!ME()) return picker();
-  document.body.classList.remove('picking');
   $('myname').textContent=ME()+' として表示中';
   $('whopill').hidden=false;
-  $('whopill').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'+esc(ME())+'<button class="switch" data-act="switch">切替</button>';
+  $('whopill').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'+'<select class="whosel" aria-label="だれとして見るか切り替える" title="だれとして見るか切り替える">'+NAMES.map(n=>'<option'+(n===ME()?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>';
   renderTabs(); fcount();
   const t=TABS.find(x=>x.k===TAB)||TABS[0];
   $('pagetitle').textContent=t.label;
@@ -684,13 +684,6 @@ function renderNfc(){
   $('list').innerHTML=h;
 }
 
-// ===== 名前を選ぶ画面（共用アドレスで開いたとき） =====
-function picker(){
-  document.body.classList.add('picking'); $('whopill').hidden=true; $('pagetitle').textContent='COMO';
-  $('list').innerHTML='<div class="picker"><h2>だれとして使いますか？</h2><p class="sub">事業所の共用アカウントで開いたときは、毎回ここで名前を選びます。<br>デモなので好きな人を選んで試してください（あとで「切替」で変えられます）。</p><div class="picks">'+
-    STAFF.map(s=>'<button class="pick" data-pick="'+esc(s.name)+'">'+esc(s.name)+'<span class="pickdept">'+esc(s.depts.join('・'))+'</span></button>').join('')+
-    '</div><p class="demonote">COMOは、Googleフォーム＋スプレッドシートで回していた職員連絡を、スマホで「自分あての連絡だけ」見て、既読・リアクション・返信ができるようにしたWebアプリです。このページは、その見た目と操作を体験できるデモです。</p></div>';
-}
 
 // ===== 操作 =====
 function findKey(key){ const [mid,rid]=key.split('|'); const m=S.msgs.find(x=>x.id===mid); return {m, r:rid?m.replies.find(x=>x.id===rid):null}; }
@@ -720,13 +713,11 @@ function simulate(m,r){ const cand=(r?replyRecips(m,r):recips(m)).filter(n=>n!==
     save(); render(); toast(who+'さんが既読にしてリアクションしました'); },3500); }
 
 document.addEventListener('click',e=>{
-  const pk=e.target.closest('[data-pick]'); if(pk){ S.me=pk.dataset.pick; TAB='tome'; save(); render(); window.scrollTo(0,0); return; }
   const tab=e.target.closest('.tab'); if(tab){ TAB=tab.dataset.tab; document.body.classList.remove('sideopen'); $('sideback').hidden=true; render(); window.scrollTo(0,0); return; }
   const sh=e.target.closest('.sghead'); if(sh){ sh.parentNode.classList.toggle('closed'); return; }
   if(e.target.closest('[data-close]')){ e.target.closest('.compose').hidden=true; return; }
   const b=e.target.closest('[data-act]'); if(!b) return;
   const act=b.dataset.act, cardEl=b.closest('.card'), m=cardEl&&S.msgs.find(x=>x.id===cardEl.dataset.id);
-  if(act==='switch'){ S.me=''; save(); closeThread(); render(); return; }
   if(act==='close'){ closeThread(); return; }
   if(act==='readall'){ const t=TABS.find(x=>x.k===TAB); S.msgs.filter(x=>t.f(x)&&filt(x)).forEach(markRead); save(); render(); toast('すべて既読にしました'); return; }
   if(!m) return;
@@ -741,7 +732,8 @@ document.addEventListener('click',e=>{
     const r={id:'r'+Date.now(),from:ME(),to,ts:Date.now(),body,readBy:[],rx:{}};
     markRead(m); m.replies.push(r); save(); closeThread(); render(); toast('送信しました'); simulate(m,r); return; }
 });
-document.addEventListener('change',e=>{ const ck=e.target.closest('.ck'); if(ck&&e.target.type==='checkbox') ck.classList.toggle('on',e.target.checked); });
+document.addEventListener('change',e=>{ if(e.target.classList.contains('whosel')){ S.me=e.target.value; save(); closeThread(); render(); window.scrollTo(0,0); toast(S.me+'さんとして表示しています'); return; }
+  const ck=e.target.closest('.ck'); if(ck&&e.target.type==='checkbox') ck.classList.toggle('on',e.target.checked); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('thread').hidden) closeThread(); document.querySelectorAll('.compose').forEach(c=>c.hidden=true); } });
 $('thread').addEventListener('click',e=>{ if(e.target.id==='thread') closeThread(); });
 
