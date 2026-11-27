@@ -421,6 +421,9 @@
   .pick{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer;font-family:inherit;line-height:1.35}
   .pick:hover{background:var(--hover);border-color:var(--accent)}
   .simnote{font-size:12px;color:var(--sub)}
+  .fthumb{display:block;max-width:220px;max-height:160px;border-radius:6px;border:1px solid var(--line);margin:2px 0 2px 26px;object-fit:cover;cursor:zoom-in}
+  .file a.dl,.file button.dl{border:1px solid var(--accent);color:var(--accent);background:none;border-radius:999px;padding:2px 10px;text-decoration:none;white-space:nowrap;font-size:12px;cursor:pointer;font-family:inherit}
+  .flist li small{color:var(--sub);white-space:nowrap}
   .whosel{border:0;background:transparent;color:inherit;font:inherit;font-weight:600;padding:0 2px;cursor:pointer;max-width:9em}
 </style>
 </head>
@@ -474,6 +477,12 @@
     <div class="allnote" id="callnote" hidden></div>
     <label class="clabel" for="cbody">連絡事項<span class="req">＊</span></label>
     <textarea id="cbody" class="cin" rows="6" placeholder="例：明日の会議は10時からです"></textarea>
+    <div class="clabel">添付ファイル</div>
+    <div class="drop" id="cdrop">写真やファイルをここにドラッグ＆ドロップ<br>
+      <button type="button" class="btn" id="cpick">ファイル・写真を選ぶ</button>
+      <input type="file" id="cfile" multiple hidden></div>
+    <ul class="flist" id="cflist"></ul>
+    <div class="allnote">本番では、添付はGoogleドライブに保存され、保存期限は1ヶ月です（1つ30MB・合計50MBまで）。デモでは写真は小さくしてこのブラウザに保存し、写真以外の大きなファイルは名前だけ残します。</div>
     <div class="actions"><button class="btn primary" id="csend">送信</button></div>
     <p class="cfoot">デモなので、実際にはだれにも届きません（このブラウザにだけ保存されます）。</p>
   </div>
@@ -505,6 +514,7 @@ const H=60, D=60*24; // 分
 function seed(){ return [
   {id:'m1',from:'山本さき',dept:'全体',toAll:true,to:[],ago:50,
    body:'【年末年始のお休み】\n12/29（火）〜1/3（日）は事業所をお休みします。\nシフトの希望は 12/5（土）までに提出してください。',
+   files:[{name:'12月シフト希望表.xlsx',size:48213,sample:true}],
    readBy:['高橋みのり','田中ゆうと'],rx:{like:['高橋みのり','田中ゆうと'],pray:['伊藤けんじ']},replies:[]},
   {id:'m2',from:'田中ゆうと',dept:'ひだまり教室',to:['佐藤あおい','伊藤けんじ'],ago:2*H,
    body:'明日の送迎、14:30 に みなみ小学校で2名です。車は2号車を使います。',
@@ -516,6 +526,7 @@ function seed(){ return [
    replies:[{id:'r31',from:'伊藤けんじ',to:['鈴木はる'],ago:4*H,body:'10時から行けます🙋',readBy:['鈴木はる'],rx:{like:['鈴木はる']}}]},
   {id:'m4',from:'高橋みのり',dept:'経理',to:['佐藤あおい','田中ゆうと'],ago:20*H,
    body:'11月分の交通費精算、25日までに出してください。\n佐藤さん、11/12分の領収書が1枚足りないみたいです🙏',
+   files:[{name:'交通費精算書_11月.xlsx',size:31540,sample:true},{name:'精算のしかた.pdf',size:215880,sample:true}],
    readBy:[],rx:{},replies:[]},
   {id:'m5',from:'佐藤あおい',dept:'事務局',to:['山本さき'],ago:26*H,
    body:'来月の会議資料、共有フォルダに入れました。確認お願いします。',
@@ -545,7 +556,7 @@ let S;
 function fresh(){ const at=Date.now(), conv=x=>{ x.ts=at-x.ago*60000; delete x.ago; (x.replies||[]).forEach(conv); return x; };
   return {me:(S&&S.me)||DEFAULT_ME,stars:[],msgs:seed().map(conv),nfcAt:at,seq:1}; }
 function load(){ try{ const v=JSON.parse(localStorage.getItem(KEY)||'null'); if(v&&v.msgs) return v; }catch(e){} return null; }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); return true; }catch(e){ return false; } }
 S=load()||fresh();
 if(!NAMES.includes(S.me)) S.me=DEFAULT_ME;
 
@@ -634,7 +645,7 @@ function card(m,full){
   let h='<article class="card'+(mu?' isnew':'')+'" data-id="'+m.id+'">';
   h+='<div class="meta"><span class="who'+(m.from===ME()?' mine':'')+'">'+esc(m.from===ME()?'自分':m.from)+'</span><span class="arrow">→</span>'+chips(m)+unrTag(recips(m),m.readBy)+(mu?'<span class="unread">未読</span>':'')+
     '<span class="chip dept">'+esc(m.dept)+'</span><span class="time">'+mdhm(m.ts)+'</span><button class="star'+(S.stars.includes(m.id)?' on':'')+'" data-act="star" aria-label="スター">'+STAR_SVG+'</button></div>';
-  h+='<div class="body">'+esc(m.body)+'</div>';
+  h+='<div class="body">'+esc(m.body)+'</div>'+filesBox(m);
   h+='<div class="rxline">'+rxBar(m,m.id)+'</div>';
   const nu=m.replies.filter(r=>unreadReply(m,r));
   if(full){ if(m.replies.length) h+='<div class="replies">'+m.replies.map(r=>replyHtml(m,r)).join('')+'</div>'; }
@@ -722,6 +733,7 @@ document.addEventListener('click',e=>{
   if(act==='readall'){ const t=TABS.find(x=>x.k===TAB); S.msgs.filter(x=>t.f(x)&&filt(x)).forEach(markRead); save(); render(); toast('すべて既読にしました'); return; }
   if(!m) return;
   if(act==='star'){ const i=S.stars.indexOf(m.id); i>=0?S.stars.splice(i,1):S.stars.push(m.id); save(); render(); return; }
+  if(act==='fview'||act==='fdl'){ openFile((m.files||[])[+b.dataset.fi]||{},act==='fdl'); return; }
   if(act==='read'){ markRead(m); save(); render(); toast('既読にしました'); return; }
   if(act==='open'){ openThread(m.id); return; }
   if(act==='rxpick'||act==='rxwho'){ const key=b.closest('.rxwrap').dataset.rxkey, set=act==='rxpick'?OPEN_RX:OPEN_WHO; set.has(key)?set.delete(key):set.add(key); render(); return; }
@@ -756,12 +768,58 @@ $('cdept').onchange=()=>{ const all=$('cment').querySelector('[value=__all]'); a
 function showAllNote(){ const all=$('cment').querySelector('[value=__all]'), d=$('cdept').value;
   if(all&&all.checked&&d){ const ms=NAMES.filter(n=>n!==ME()&&(d==='全体'||deptsOf(n).includes(d))); $('callnote').hidden=false; $('callnote').textContent='部門全体（'+d+'）：'+ms.join('・'); } else $('callnote').hidden=true; }
 $('cment').addEventListener('change',showAllNote);
-$('newbtn').onclick=()=>{ if(!ME()) return; $('cdept').value=''; $('cbody').value=''; fillCompose(); $('compose').hidden=false; };
+// ===== 添付ファイル =====
+const fmtSize=n=>n>=1024*1024?(n/1024/1024).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+function filesBox(m){ const fs=m.files||[]; if(!fs.length) return '';
+  const d=new Date(m.ts), lim=new Date(d.getFullYear(),d.getMonth()+1,d.getDate());
+  return '<div class="files">'+fs.map((f,i)=>{ const img=f.data&&/^data:image\//.test(f.data);
+    return '<div class="file"><span>📎</span><span class="fname">'+esc(f.name)+'</span><span class="flim">'+(lim.getMonth()+1)+'/'+lim.getDate()+'まで</span>'+
+      '<button class="dl" data-act="fview" data-fi="'+i+'">閲覧</button><button class="dl" data-act="fdl" data-fi="'+i+'">ダウンロード</button></div>'+
+      (img?'<img class="fthumb" src="'+f.data+'" alt="'+esc(f.name)+'" data-act="fview" data-fi="'+i+'">':''); }).join('')+'</div>'; }
+function dataBlob(u){ const [h,b]=u.split(','), type=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream', bin=atob(b), a=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type}); }
+function openFile(f,dl){
+  if(!f.data){ toast(f.sample?'デモ用の見本ファイルです（中身はありません）':'デモでは大きなファイルの中身は保存していません'); return; }
+  const url=URL.createObjectURL(dataBlob(f.data));
+  if(dl){ const a=document.createElement('a'); a.href=url; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); }
+  else window.open(url,'_blank','noopener');
+  setTimeout(()=>URL.revokeObjectURL(url),60000); }
+let FILES=[];
+const FILE_ONE=30*1024*1024, FILE_MAX=50*1024*1024, KEEP_RAW=300*1024;
+function drawFiles(){ $('cflist').innerHTML=FILES.map((f,i)=>'<li><span>📎 '+esc(f.name)+'</span><small>✓ '+fmtSize(f.size)+'</small><button type="button" data-fx="'+i+'" aria-label="外す">×</button></li>').join(''); }
+// 写真は長い辺1200pxのJPEGにしてブラウザに保存（本番は2000pxに縮小してドライブへ）
+function shrinkImage(file){ return new Promise(res=>{
+  if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return res(null);
+  const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=()=>{ const sc=Math.min(1,1200/Math.max(img.width,img.height)), c=document.createElement('canvas');
+    c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',0.75)); };
+  img.onerror=()=>{ URL.revokeObjectURL(url); res(null); };
+  img.src=url; }); }
+const readUrl=f=>new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result)); r.onerror=rej; r.readAsDataURL(f); });
+async function addFiles(list){
+  for(const file of [...list]){
+    if(file.size>FILE_ONE){ toast('「'+file.name+'」は大きすぎます（1つ30MBまで）'); continue; }
+    if(FILES.reduce((a,f)=>a+f.size,0)+file.size>FILE_MAX){ toast('添付ファイルは合計50MBまでです'); break; }
+    let name=file.name||'ファイル', data=await shrinkImage(file);
+    if(data) name=name.replace(/\.(png|webp|gif|jpe?g|heic)$/i,'')+'.jpg';
+    else if(file.size<=KEEP_RAW) data=await readUrl(file);
+    FILES.push({name,size:file.size,data:data||''}); }
+  drawFiles(); }
+$('cpick').onclick=()=>$('cfile').click();
+$('cfile').onchange=e=>{ addFiles(e.target.files); e.target.value=''; };
+$('cflist').onclick=e=>{ const b=e.target.closest('[data-fx]'); if(!b) return; FILES.splice(+b.dataset.fx,1); drawFiles(); };
+['dragenter','dragover'].forEach(ev=>$('cdrop').addEventListener(ev,e=>{ e.preventDefault(); $('cdrop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev=>$('cdrop').addEventListener(ev,e=>{ e.preventDefault(); $('cdrop').classList.remove('over'); }));
+$('cdrop').addEventListener('drop',e=>{ if(e.dataTransfer&&e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+$('newbtn').onclick=()=>{ if(!ME()) return; $('cdept').value=''; $('cbody').value=''; FILES=[]; drawFiles(); fillCompose(); $('compose').hidden=false; };
 $('cclose').onclick=()=>$('compose').hidden=true;
 $('csend').onclick=()=>{ const dept=$('cdept').value, body=$('cbody').value.trim(), sel=[...$('cment').querySelectorAll('input:checked')].map(i=>i.value);
   if(!dept) return toast('部門を選んでください'); if(!sel.length) return toast('メンションを選んでください'); if(!body) return toast('連絡事項を入力してください');
-  const m={id:'n'+Date.now(),from:ME(),dept,toAll:sel.includes('__all'),to:sel.filter(v=>v!=='__all'),ts:Date.now(),body,readBy:[],rx:{},replies:[]};
-  S.msgs.push(m); save(); $('compose').hidden=true; TAB='sent'; render(); window.scrollTo(0,0); toast('送信しました'); simulate(m); };
+  const m={id:'n'+Date.now(),from:ME(),dept,toAll:sel.includes('__all'),to:sel.filter(v=>v!=='__all'),ts:Date.now(),body,files:FILES.slice(),readBy:[],rx:{},replies:[]};
+  S.msgs.push(m);
+  if(!save()){ m.files=m.files.map(f=>({name:f.name,size:f.size,data:''})); if(!save()){ S.msgs.pop(); return toast('ブラウザの保存がいっぱいです。「初期状態に戻す」で空きます'); } toast('ブラウザの保存がいっぱいなので、添付は名前だけ残しました'); }
+  FILES=[]; $('compose').hidden=true; TAB='sent'; render(); window.scrollTo(0,0); toast('送信しました'); simulate(m); };
 // 初期状態に戻す
 const askReset=()=>$('resetdlg').hidden=false;
 $('resetbtn').onclick=askReset; $('resetbtn2').onclick=askReset;
